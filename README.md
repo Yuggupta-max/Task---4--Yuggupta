@@ -1,487 +1,221 @@
-# SkillForge API
+# 🚀 SkillForge
 
-**AI-Powered Student Career & Portfolio Platform — REST API**
+### Build. Showcase. Grow.
 
-A Node.js + Express.js backend for SkillForge. It provides REST endpoints for users, projects, skills, internships, and AI-inspired career recommendations. Data is stored in JSON files — no database required.
-
----
-
-## Tech Stack
-
-| Technology | Purpose |
-|------------|---------|
-| **Node.js** | JavaScript runtime |
-| **Express.js** | Web framework & routing |
-| **CORS** | Cross-origin requests from frontend |
-| **dotenv** | Environment variable management |
-| **JSON files** | Lightweight file-based storage |
+SkillForge is an AI-inspired student career and portfolio platform that helps students showcase projects, track skills, explore internships, and monitor learning progress through a modern, responsive, and user-friendly interface.
 
 ---
 
-## Project Structure
+## ✨ Features
 
-```
-skillforge-api/
+- 📁 Project Portfolio Showcase
+- 📈 Skill Tracking & Progress Visualization
+- 💼 Internship Explorer
+- 🤖 AI-Inspired Career Recommendations
+- 🌙 Dark & Light Theme Support
+- 📱 Fully Responsive Design
+- ♿ Accessibility-Focused UI
+- ✅ Form Validation
+- 🔍 Search & Filter Functionality
+
+---
+
+## 🛠 Tech Stack
+
+### Frontend
+- HTML5
+- CSS3
+- JavaScript (ES6+)
+- CSS Grid & Flexbox
+- LocalStorage
+
+### Backend
+- Node.js
+- Express.js
+- CORS
+- dotenv
+- JSON File Storage
+
+---
+
+## 📂 Project Structure
+
+```bash
+SkillForge/
 │
-├── server.js              # App entry point
-├── package.json
-├── .env                   # Environment variables
+├── index.html
+├── dashboard.html
+├── projects.html
+├── skills.html
+├── internships.html
+├── profile.html
+├── contact.html
 │
-├── routes/
-│   ├── users.js           # User CRUD endpoints
-│   ├── projects.js        # Project endpoints
-│   ├── skills.js          # Skill tracking endpoints
-│   ├── internships.js     # Internship listings
-│   └── recommendations.js # AI mock recommendations
+├── css/
+├── js/
+├── assets/
 │
-├── middleware/
-│   ├── validateUser.js    # User input validation
-│   ├── validateProject.js # Project input validation
-│   ├── validateSkill.js   # Skill input validation
-│   └── errorHandler.js    # Global error handler
-│
-├── utils/
-│   └── jsonStore.js       # JSON file read/write helpers
-│
-├── data/
-│   ├── users.json
-│   ├── projects.json
-│   ├── skills.json
-│   ├── internships.json
-│   └── recommendations.json
+├── skillforge-api/
+│   ├── routes/
+│   ├── middleware/
+│   ├── data/
+│   ├── utils/
+│   └── server.js
 │
 └── README.md
 ```
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) v18 or higher
-- npm (comes with Node.js)
-
-### Installation
+### Clone Repository
 
 ```bash
-cd skillforge-api
+git clone https://github.com/Yuggupta-max/Task---1--Yuggupta.git
+cd Task---1--Yuggupta
+```
+
+### Install Frontend Dependencies
+
+```bash
 npm install
 ```
 
-### Environment Variables
-
-Create or edit `.env` in the project root:
-
-```env
-PORT=3000
-NODE_ENV=development
-```
-
-### Run the Server
+### Run Frontend
 
 ```bash
-# Production mode
-npm start
-
-# Development mode (auto-restart on file changes)
 npm run dev
 ```
 
-The API will be available at:
+Frontend URL:
 
+```text
+http://localhost:5000
 ```
+
+---
+
+## 🌐 Run Backend API
+
+Navigate to the API folder:
+
+```bash
+cd skillforge-api
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the server:
+
+```bash
+npm start
+```
+
+API URL:
+
+```text
 http://localhost:3000
 ```
 
 ---
 
-## API Endpoints
-
-### Base URL
-
-```
-http://localhost:3000
-```
-
-### Response Format
-
-**Success:**
-
-```json
-{
-  "success": true,
-  "message": "User created successfully",
-  "data": {}
-}
-```
-
-**Error:**
-
-```json
-{
-  "success": false,
-  "message": "Validation failed: email is required"
-}
-```
-
-### HTTP Status Codes
-
-| Code | Meaning |
-|------|---------|
-| `200` | OK — Request succeeded |
-| `201` | Created — Resource created |
-| `400` | Bad Request — Validation failed |
-| `404` | Not Found — Route does not exist |
-| `500` | Internal Server Error |
-
----
-
-## Endpoints Reference
-
-### Health Check
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/` | API info and available endpoints |
-
----
+## 📡 API Endpoints
 
 ### Users
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/users` | Get all users |
-| POST | `/api/users` | Create a new user |
-
-**POST Body:**
-
-```json
-{
-  "name": "Yug Gupta",
-  "email": "yug@example.com",
-  "role": "Student"
-}
+```http
+GET  /api/users
+POST /api/users
 ```
-
-**Validation:**
-- `name` — required
-- `email` — required, valid email format
-- `role` — optional (defaults to `"Student"`)
-
----
 
 ### Projects
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/projects` | Get all projects |
-| POST | `/api/projects` | Create a new project |
-
-**POST Body:**
-
-```json
-{
-  "title": "SkillForge Frontend",
-  "category": "Web Development",
-  "description": "Responsive student portfolio platform"
-}
+```http
+GET  /api/projects
+POST /api/projects
 ```
-
-**Validation:**
-- `title` — required
-- `category` — required
-- `description` — required
-
----
 
 ### Skills
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/skills` | Get all skills |
-| POST | `/api/skills` | Add a new skill |
-
-**POST Body:**
-
-```json
-{
-  "name": "JavaScript",
-  "level": 85
-}
+```http
+GET  /api/skills
+POST /api/skills
 ```
-
-**Validation:**
-- `name` — required
-- `level` — required, number between 0 and 100
-
----
 
 ### Internships
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/internships` | Get all internships |
-| POST | `/api/internships` | Add a new internship |
-
-**POST Body:**
-
-```json
-{
-  "company": "Google",
-  "role": "Frontend Intern",
-  "location": "Remote"
-}
+```http
+GET  /api/internships
+POST /api/internships
 ```
-
-**Validation:**
-- `company` — required
-- `role` — required
-- `location` — required
-
----
 
 ### AI Recommendations
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/recommendations` | Get mock AI career recommendations |
-
-Returns personalized suggestions based on skills stored in `skills.json`.
-
-**Example Response:**
-
-```json
-{
-  "success": true,
-  "message": "Recommendations generated successfully",
-  "data": [
-    {
-      "title": "Learn React",
-      "reason": "Based on your JavaScript progress"
-    },
-    {
-      "title": "Apply for Internships",
-      "reason": "Your skill average suggests you are ready for real-world experience"
-    }
-  ]
-}
+```http
+GET /api/recommendations
 ```
 
 ---
 
-## Postman Testing Guide
+## 📱 Responsive Design
 
-Import these examples into [Postman](https://www.postman.com/) to test all endpoints.
+SkillForge is optimized for:
 
-### 1. Health Check
-
-```
-GET http://localhost:3000/
-```
-
-Expected: `200 OK` with API info.
+- Mobile Devices
+- Tablets
+- Laptops
+- Desktop Screens
 
 ---
 
-### 2. Get All Users
+## ♿ Accessibility Features
 
-```
-GET http://localhost:3000/api/users
-```
-
-Expected: `200 OK` with array of users.
-
----
-
-### 3. Create User (Success)
-
-```
-POST http://localhost:3000/api/users
-Content-Type: application/json
-
-{
-  "name": "Yug Gupta",
-  "email": "yug.new@example.com",
-  "role": "Student"
-}
-```
-
-Expected: `201 Created`
+- Semantic HTML
+- ARIA Labels
+- Keyboard Navigation
+- Skip Links
+- Accessible Forms
+- Proper Color Contrast
 
 ---
 
-### 4. Create User (Validation Error)
+## 🎯 Learning Outcomes
 
-```
-POST http://localhost:3000/api/users
-Content-Type: application/json
+This project demonstrates:
 
-{
-  "name": "",
-  "email": "not-an-email"
-}
-```
-
-Expected: `400 Bad Request`
-
----
-
-### 5. Get All Projects
-
-```
-GET http://localhost:3000/api/projects
-```
-
-Expected: `200 OK` with array of projects.
+- Frontend Development
+- Responsive Web Design
+- REST API Development
+- API Integration
+- Client-Side Validation
+- Backend Validation
+- Error Handling
+- Full Stack Application Architecture
 
 ---
 
-### 6. Create Project
+## 🔮 Future Enhancements
 
-```
-POST http://localhost:3000/api/projects
-Content-Type: application/json
-
-{
-  "title": "SkillForge Frontend",
-  "category": "Web Development",
-  "description": "Responsive student portfolio platform"
-}
-```
-
-Expected: `201 Created`
+- User Authentication
+- Resume Builder
+- MongoDB Integration
+- Real AI Recommendations
+- File Upload Support
+- Cloud Deployment
+- Student Networking Features
 
 ---
 
-### 7. Get All Skills
+## 👨‍💻 Author
 
-```
-GET http://localhost:3000/api/skills
-```
+**Yug Gupta**
 
-Expected: `200 OK` with array of skills.
+Full Stack Development Project
 
----
-
-### 8. Create Skill
-
-```
-POST http://localhost:3000/api/skills
-Content-Type: application/json
-
-{
-  "name": "JavaScript",
-  "level": 85
-}
-```
-
-Expected: `201 Created`
-
----
-
-### 9. Create Skill (Invalid Level)
-
-```
-POST http://localhost:3000/api/skills
-Content-Type: application/json
-
-{
-  "name": "React",
-  "level": 150
-}
-```
-
-Expected: `400 Bad Request` — level must be between 0 and 100.
-
----
-
-### 10. Get All Internships
-
-```
-GET http://localhost:3000/api/internships
-```
-
-Expected: `200 OK` with array of internships.
-
----
-
-### 11. Create Internship
-
-```
-POST http://localhost:3000/api/internships
-Content-Type: application/json
-
-{
-  "company": "Google",
-  "role": "Frontend Intern",
-  "location": "Remote"
-}
-```
-
-Expected: `201 Created`
-
----
-
-### 12. Get AI Recommendations
-
-```
-GET http://localhost:3000/api/recommendations
-```
-
-Expected: `200 OK` with array of recommendation objects.
-
----
-
-### 13. Route Not Found
-
-```
-GET http://localhost:3000/api/unknown
-```
-
-Expected: `404 Not Found`
-
----
-
-## Connecting to the Frontend
-
-The SkillForge frontend runs on port `5000` (via `npm run dev` in the root folder). CORS is enabled on this API, so you can fetch data from the frontend like this:
-
-```javascript
-// Example: fetch projects from the SkillForge frontend
-fetch('http://localhost:3000/api/projects')
-  .then((res) => res.json())
-  .then((result) => {
-    if (result.success) {
-      console.log(result.data);
-    }
-  });
-```
-
-Run both servers simultaneously:
-
-```bash
-# Terminal 1 — Frontend (from project root)
-npm run dev
-
-# Terminal 2 — Backend (from skillforge-api/)
-npm start
-```
-
----
-
-## Architecture Notes
-
-- **Modular routes** — Each resource has its own route file mounted in `server.js`.
-- **Validation middleware** — Input is validated before reaching route handlers.
-- **Error handler** — A single middleware catches and formats all errors.
-- **JSON storage** — `utils/jsonStore.js` handles async file I/O with `fs.promises`.
-- **No database** — Ideal for demos, prototypes, and internship portfolio projects.
-
----
-
-## Author
-
-**Yug Gupta** — SkillForge Full Stack Development Project
-
-*Forge Your Skills. Showcase Your Future.*
+### SkillForge
+**Forge Your Skills. Showcase Your Future.** 🚀
