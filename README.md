@@ -73,7 +73,7 @@ SkillForge/
 
 ```bash
 git clone https://github.com/Yuggupta-max/Task---2--Yuggupta.git
-cd Task---1--Yuggupta
+cd Task---2--Yuggupta
 ```
 
 ### Install Frontend Dependencies
