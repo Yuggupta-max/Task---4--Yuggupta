@@ -72,7 +72,7 @@ SkillForge/
 ### Clone Repository
 
 ```bash
-git clone https://github.com/Yuggupta-max/Task---1--Yuggupta.git
+git clone https://github.com/Yuggupta-max/Task---2--Yuggupta.git
 cd Task---1--Yuggupta
 ```
 
