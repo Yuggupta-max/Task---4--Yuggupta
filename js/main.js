@@ -141,8 +141,9 @@
 
 
   const SkillTracker = {
+    apiUrl: 'http://localhost:3000/api/skills',
+
     init() {
-      this.animateBars();
       this.bindForm();
       this.loadSavedProgress();
     },
@@ -170,7 +171,7 @@
       const form = document.querySelector('[data-skill-form]');
       if (!form) return;
 
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const nameInput = form.querySelector('[name="skill-name"]');
         const levelInput = form.querySelector('[name="skill-level"]');
@@ -179,51 +180,70 @@
 
         if (!name || level < 0 || level > 100) return;
 
-        this.addSkill(name, level);
+        await this.addSkill(name, level);
         nameInput.value = '';
-        levelInput.value = '';
+        levelInput.value = '50';
       });
     },
 
-    addSkill(name, level) {
+    async addSkill(name, level) {
+      try {
+        const res = await fetch(this.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, level, category: 'Custom' })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          this.renderSkill(json.data);
+          this.animateBars();
+        }
+      } catch (err) {
+        console.error('Failed to add skill', err);
+      }
+    },
+
+    async loadSavedProgress() {
+      try {
+        const res = await fetch(this.apiUrl);
+        if (res.ok) {
+          const json = await res.json();
+          const container = document.querySelector('[data-custom-skills]');
+          if (container) container.innerHTML = '';
+          json.data.forEach(skill => this.renderSkill(skill));
+          this.animateBars();
+        }
+      } catch (err) {
+        console.error('Failed to load skills', err);
+      }
+    },
+
+    renderSkill(skill) {
       const container = document.querySelector('[data-custom-skills]');
       if (!container) return;
 
       const item = document.createElement('div');
       item.className = 'skill-item';
       item.innerHTML = `
-        <span class="skill-item__name">${this.escapeHtml(name)}</span>
-        <div class="skill-item__track" role="progressbar" aria-valuenow="${level}" aria-valuemin="0" aria-valuemax="100" aria-label="${this.escapeHtml(name)} progress">
-          <div class="skill-item__fill" data-skill-fill="${level}" style="width: ${level}%"></div>
+        <span class="skill-item__name">${this.escapeHtml(skill.name)}</span>
+        <div class="skill-item__track" role="progressbar" aria-valuenow="${skill.level}" aria-valuemin="0" aria-valuemax="100">
+          <div class="skill-item__fill" data-skill-fill="${skill.level}" style="width: 0"></div>
         </div>
-        <span class="skill-item__pct">${level}%</span>
+        <span class="skill-item__pct">${skill.level}%</span>
+        <button class="btn btn--sm btn--primary" style="margin-left:10px;" onclick="SkillTracker.deleteSkill('${skill.id}', this)">Delete</button>
       `;
       container.appendChild(item);
-
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.skillProgress) || '[]');
-      saved.push({ name, level });
-      localStorage.setItem(STORAGE_KEYS.skillProgress, JSON.stringify(saved));
     },
 
-    loadSavedProgress() {
-      const container = document.querySelector('[data-custom-skills]');
-      if (!container) return;
-
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.skillProgress) || '[]');
-      saved.forEach(({ name, level }) => {
-        const item = document.createElement('div');
-        item.className = 'skill-item';
-        item.innerHTML = `
-          <span class="skill-item__name">${this.escapeHtml(name)}</span>
-          <div class="skill-item__track" role="progressbar" aria-valuenow="${level}" aria-valuemin="0" aria-valuemax="100">
-            <div class="skill-item__fill" data-skill-fill="${level}" style="width: 0"></div>
-          </div>
-          <span class="skill-item__pct">${level}%</span>
-        `;
-        container.appendChild(item);
-      });
-
-      this.animateBars();
+    async deleteSkill(id, btn) {
+      try {
+        const res = await fetch(`${this.apiUrl}/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          btn.closest('.skill-item').remove();
+        }
+      } catch (err) {
+        console.error('Failed to delete skill', err);
+      }
     },
 
     escapeHtml(str) {
@@ -232,6 +252,9 @@
       return div.innerHTML;
     },
   };
+
+  // Expose SkillTracker globally for inline onclick
+  window.SkillTracker = SkillTracker;
 
   
   const InternshipFilter = {
@@ -365,6 +388,87 @@
     },
   };
 
+  const InternshipAPI = {
+    apiUrl: 'http://localhost:3000/api/internships',
+    init() {
+      this.loadInternships();
+    },
+    async loadInternships() {
+      try {
+        const res = await fetch(this.apiUrl);
+        if (res.ok) {
+          const json = await res.json();
+          this.renderInternships(json.data);
+        }
+      } catch (err) {
+        console.error('Failed to load internships', err);
+      }
+    },
+    renderInternships(internships) {
+      const list = document.querySelector('.internships-list');
+      if (!list) return;
+      list.innerHTML = '';
+      internships.forEach(intern => {
+        const card = document.createElement('article');
+        card.className = 'glass-card internship-card';
+        card.setAttribute('data-internship-card', '');
+        card.setAttribute('data-role', (intern.role || '').toLowerCase());
+        card.setAttribute('data-location', (intern.location || '').toLowerCase());
+        card.setAttribute('data-type', (intern.type || '').toLowerCase());
+        
+        card.innerHTML = `
+          <div class="internship-card__header">
+            <div>
+              <h2 class="internship-card__company">${this.escapeHtml(intern.company)}</h2>
+              <p class="internship-card__role">${this.escapeHtml(intern.role)}</p>
+            </div>
+            <span class="internship-card__badge">${this.escapeHtml(intern.type)}</span>
+          </div>
+          <div class="internship-card__details">
+            <span>📍 ${this.escapeHtml(intern.location)}</span>
+            <span>📅 ${new Date(intern.createdAt).toLocaleDateString()}</span>
+          </div>
+          <p class="text-muted" style="font-size: 0.875rem; margin-bottom: 1rem;">${this.escapeHtml(intern.description)}</p>
+          <button class="btn btn--sm btn--outline" onclick="InternshipAPI.deleteInternship('${intern.id || intern._id}', this.closest('.internship-card'))">Delete</button>
+        `;
+        list.appendChild(card);
+      });
+      // Re-initialize filter since cards have changed
+      InternshipFilter.init();
+    },
+    async deleteInternship(id, card) {
+      if (!confirm('Delete internship?')) return;
+      try {
+        const res = await fetch(`${this.apiUrl}/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          card.remove();
+          InternshipFilter.init();
+        }
+      } catch (err) {
+        console.error('Failed to delete internship', err);
+      }
+    },
+    async addInternship(data) {
+      try {
+        await fetch(this.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        this.loadInternships();
+      } catch (err) {
+        console.error('Failed to add internship', err);
+      }
+    },
+    escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+  };
+
+  window.InternshipAPI = InternshipAPI;
+
   
   document.addEventListener('DOMContentLoaded', () => {
     ThemeManager.init();
@@ -374,5 +478,6 @@
     InternshipFilter.init();
     FormValidator.init();
     LazyLoader.init();
+    InternshipAPI.init();
   });
 })();

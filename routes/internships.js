@@ -1,50 +1,12 @@
-
-
 const express = require('express');
 const router = express.Router();
-const { readData, writeData, generateId } = require('../utils/jsonStore');
+const Internship = require('../models/Internship');
+const validateObjectId = require('../middleware/validateObjectId');
 
-const DATA_FILE = 'internships.json';
-
-
-function validateInternship(req, res, next) {
-  const { company, role, location } = req.body;
-
-  if (!company || typeof company !== 'string' || !company.trim()) {
-    return res.status(400).json({
-      success: false,
-      message: 'Validation failed: company is required',
-    });
-  }
-
-  if (!role || typeof role !== 'string' || !role.trim()) {
-    return res.status(400).json({
-      success: false,
-      message: 'Validation failed: role is required',
-    });
-  }
-
-  if (!location || typeof location !== 'string' || !location.trim()) {
-    return res.status(400).json({
-      success: false,
-      message: 'Validation failed: location is required',
-    });
-  }
-
-  req.validatedInternship = {
-    company: company.trim(),
-    role: role.trim(),
-    location: location.trim(),
-  };
-
-  next();
-}
-
-
+// GET all internships
 router.get('/', async (req, res, next) => {
   try {
-    const internships = await readData(DATA_FILE);
-
+    const internships = await Internship.find().sort({ createdAt: -1 });
     res.status(200).json({
       success: true,
       message: 'Internships fetched successfully',
@@ -55,27 +17,68 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-
-router.post('/', validateInternship, async (req, res, next) => {
+// GET single internship
+router.get('/:id', validateObjectId, async (req, res, next) => {
   try {
-    const internships = await readData(DATA_FILE);
-    const { company, role, location } = req.validatedInternship;
+    const internship = await Internship.findById(req.params.id);
+    if (!internship) {
+      return res.status(404).json({ success: false, message: 'Internship not found' });
+    }
+    res.status(200).json({
+      success: true,
+      message: 'Internship fetched successfully',
+      data: internship,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
-    const newInternship = {
-      id: generateId(),
-      company,
-      role,
-      location,
-      createdAt: new Date().toISOString(),
-    };
-
-    internships.push(newInternship);
-    await writeData(DATA_FILE, internships);
-
+// POST new internship
+router.post('/', async (req, res, next) => {
+  try {
+    const internship = await Internship.create(req.body);
     res.status(201).json({
       success: true,
       message: 'Internship created successfully',
-      data: newInternship,
+      data: internship,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT update internship
+router.put('/:id', validateObjectId, async (req, res, next) => {
+  try {
+    const internship = await Internship.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!internship) {
+      return res.status(404).json({ success: false, message: 'Internship not found' });
+    }
+    res.status(200).json({
+      success: true,
+      message: 'Internship updated successfully',
+      data: internship,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE internship
+router.delete('/:id', validateObjectId, async (req, res, next) => {
+  try {
+    const internship = await Internship.findByIdAndDelete(req.params.id);
+    if (!internship) {
+      return res.status(404).json({ success: false, message: 'Internship not found' });
+    }
+    res.status(200).json({
+      success: true,
+      message: 'Internship deleted successfully',
+      data: {},
     });
   } catch (error) {
     next(error);

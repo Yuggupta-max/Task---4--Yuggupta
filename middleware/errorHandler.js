@@ -1,13 +1,32 @@
-
-
 function errorHandler(err, req, res, next) {
-  console.error('[Error]', err.message);
+  console.error('[Error]', err.stack || err.message);
 
-  const statusCode = err.statusCode || 500;
+  let error = { ...err };
+  error.message = err.message;
+
+  // Mongoose bad ObjectId
+  if (err.name === 'CastError') {
+    const message = `Resource not found`;
+    error = { message, statusCode: 404 };
+  }
+
+  // Mongoose validation error
+  if (err.name === 'ValidationError') {
+    const message = Object.values(err.errors).map((val) => val.message).join(', ');
+    error = { message, statusCode: 400 };
+  }
+
+  // Mongoose duplicate key
+  if (err.code === 11000) {
+    const message = 'Duplicate field value entered';
+    error = { message, statusCode: 400 };
+  }
+
+  const statusCode = error.statusCode || 500;
   const message =
     statusCode === 500 && process.env.NODE_ENV === 'production'
       ? 'Internal server error'
-      : err.message || 'Internal server error';
+      : error.message || 'Internal server error';
 
   res.status(statusCode).json({
     success: false,

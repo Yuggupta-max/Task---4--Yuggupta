@@ -33,5 +33,12 @@
     "category": "web",
     "description": "based on space",
     "createdAt": "2026-06-22T11:09:54.995Z"
+  },
+  {
+    "id": "1782132355026-ap8clsx",
+    "title": "food sensor",
+    "category": "web",
+    "description": "detects freshness of food",
+    "createdAt": "2026-06-22T12:45:55.026Z"
   }
 ]

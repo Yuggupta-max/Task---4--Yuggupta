@@ -1,11 +1,9 @@
-
-
 require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
 const errorHandler = require('./middleware/errorHandler');
-
+const connectDB = require('./config/db');
 
 const usersRouter = require('./routes/users');
 const projectsRouter = require('./routes/projects');
@@ -100,6 +98,9 @@ function listenOnPort(port) {
   });
 }
 
-listenOnPort(fallbackPorts[currentIndex]);
+// Connect to database and then start server
+connectDB().then(() => {
+  listenOnPort(fallbackPorts[currentIndex]);
+});
 
 module.exports = app;

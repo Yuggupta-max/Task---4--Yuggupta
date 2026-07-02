@@ -101,6 +101,42 @@
       }
     },
 
+    async deleteProject(id, cardElement) {
+      if (!confirm('Are you sure you want to delete this project?')) return;
+      this.showStatus('Deleting project...', 'loading');
+      try {
+        const response = await fetch(`${this.apiUrl}/${id}`, { method: 'DELETE' });
+        if (!response.ok) throw new Error('Unable to delete project.');
+        this.state.projects = this.state.projects.filter((p) => p.id !== id && p._id !== id);
+        if (cardElement) cardElement.remove();
+        this.applyFilter();
+        this.showStatus('Project deleted.', 'success');
+      } catch (error) {
+        this.showStatus(error.message, 'error');
+      }
+    },
+
+    async updateProject(id, updatedData) {
+      this.showStatus('Updating project...', 'loading');
+      try {
+        const response = await fetch(`${this.apiUrl}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedData),
+        });
+        if (!response.ok) throw new Error('Unable to update project.');
+        const json = await response.json();
+        const index = this.state.projects.findIndex((p) => p.id === id || p._id === id);
+        if (index !== -1) {
+          this.state.projects[index] = json.data;
+          this.renderProjects(this.state.projects);
+        }
+        this.showStatus('Project updated.', 'success');
+      } catch (error) {
+        this.showStatus(error.message, 'error');
+      }
+    },
+
     renderProjects(projects) {
       this.elements.projectsGrid.innerHTML = '';
 
@@ -132,7 +168,10 @@
           <p class="project-card__desc">${this.escapeHtml(project.description)}</p>
           <div class="project-card__footer">
             <span class="project-card__meta">Added ${this.formatDate(project.createdAt)}</span>
-            <a href="#" class="btn btn--sm btn--primary">View Details</a>
+            <div>
+              <button onclick="ProjectManager.deleteProject('${project.id || project._id}', this.closest('.project-card'))" class="btn btn--sm btn--outline" style="margin-right: 5px;">Delete</button>
+              <a href="#" class="btn btn--sm btn--primary">View Details</a>
+            </div>
           </div>
         `;
 
@@ -204,5 +243,6 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     ProjectManager.init();
+    window.ProjectManager = ProjectManager;
   });
 })();

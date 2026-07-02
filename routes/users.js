@@ -1,17 +1,12 @@
-
-
 const express = require('express');
 const router = express.Router();
-const validateUser = require('../middleware/validateUser');
-const { readData, writeData, generateId } = require('../utils/jsonStore');
+const User = require('../models/User');
+const validateObjectId = require('../middleware/validateObjectId');
 
-const DATA_FILE = 'users.json';
-
-
+// GET all users
 router.get('/', async (req, res, next) => {
   try {
-    const users = await readData(DATA_FILE);
-
+    const users = await User.find().sort({ createdAt: -1 });
     res.status(200).json({
       success: true,
       message: 'Users fetched successfully',
@@ -22,36 +17,68 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-
-router.post('/', validateUser, async (req, res, next) => {
+// GET single user
+router.get('/:id', validateObjectId, async (req, res, next) => {
   try {
-    const users = await readData(DATA_FILE);
-    const { name, email, role } = req.validatedUser;
-
-    
-    const emailExists = users.some((u) => u.email === email);
-    if (emailExists) {
-      return res.status(400).json({
-        success: false,
-        message: 'Validation failed: email already registered',
-      });
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
     }
+    res.status(200).json({
+      success: true,
+      message: 'User fetched successfully',
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
-    const newUser = {
-      id: generateId(),
-      name,
-      email,
-      role,
-      createdAt: new Date().toISOString(),
-    };
-
-    users.push(newUser);
-    await writeData(DATA_FILE, users);
-
+// POST new user
+router.post('/', async (req, res, next) => {
+  try {
+    const user = await User.create(req.body);
     res.status(201).json({
       success: true,
       message: 'User created successfully',
-      data: newUser,
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT update user
+router.put('/:id', validateObjectId, async (req, res, next) => {
+  try {
+    const user = await User.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    res.status(200).json({
+      success: true,
+      message: 'User updated successfully',
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE user
+router.delete('/:id', validateObjectId, async (req, res, next) => {
+  try {
+    const user = await User.findByIdAndDelete(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    res.status(200).json({
+      success: true,
+      message: 'User deleted successfully',
+      data: {},
     });
   } catch (error) {
     next(error);
