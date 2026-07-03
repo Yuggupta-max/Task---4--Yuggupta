@@ -1,118 +1,321 @@
-# SkillForge Full Stack - Database Integration
+# SkillForge - Full Stack Student Career & Portfolio Platform
 
-This project is a REST API with a fully integrated frontend. It satisfies **Project 3: Database Integration** by replacing JSON file storage with MongoDB and Mongoose.
+SkillForge is a full-stack web application that helps students build professional portfolios, manage projects, track skills, explore internships, and receive AI-inspired career recommendations.
 
-## Project Overview
-SkillForge is an AI-powered student career & portfolio platform. It features a responsive UI, complete CRUD operations, and MongoDB backend storage.
+This project was developed as **Task 3 - Database Integration**, where the existing frontend and REST API were integrated with **MongoDB Atlas** using **Mongoose** for persistent cloud data storage.
 
-## Tech Stack
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Backend**: Node.js, Express.js
-- **Database**: MongoDB (via Mongoose)
+---
 
-## Folder Structure
+# Features
+
+- Student Portfolio Management
+- Project CRUD Operations
+- Skill Tracking
+- Internship Management
+- AI-Inspired Career Recommendations
+- RESTful API
+- MongoDB Atlas Integration
+- Responsive UI
+- Dark/Light Theme
+- Form Validation
+
+---
+
+# Tech Stack
+
+### Frontend
+- HTML5
+- CSS3
+- Vanilla JavaScript
+
+### Backend
+- Node.js
+- Express.js
+
+### Database
+- MongoDB Atlas
+- Mongoose
+
+---
+
+# Project Structure
+
 ```
+Task---3--Yuggupta/
+│
+├── assets/
+├── css/
+├── js/
+├── middleware/
+├── models/
+├── routes/
+├── utils/
 ├── config/
-│   └── db.js            # MongoDB connection
-├── controllers/         # (Merged with routes for simplicity)
-├── data/                # Legacy JSON files (deprecated)
-├── middleware/          # Validation and error handling
-├── models/              # Mongoose schemas
-├── routes/              # Express API endpoints
-├── utils/               # Seed data scripts
-├── .env                 # Environment variables
-├── server.js            # Express application entry
-└── ...frontend files (css, js, HTML)
+│   └── db.js
+├── data/
+├── index.html
+├── server.js
+├── package.json
+├── .env.example
+└── README.md
 ```
 
-## MongoDB Atlas Setup
+---
+
+# Clone Repository
+
+```bash
+git clone https://github.com/<your-username>/Task---3--Yuggupta.git
+
+cd Task---3--Yuggupta
+```
+
+---
+
+# Install Dependencies
+
+```bash
+npm install
+```
+
+---
+
+# MongoDB Atlas Setup
+
 1. Create a free MongoDB Atlas account.
-2. Create a free M0 cluster.
-3. Create a database user.
-4. Add an IP address (`0.0.0.0/0` for development).
-5. Copy the connection string.
-6. Replace `<password>` with the database user's password.
-7. Create a `.env` file (you can copy from `.env.example`).
-8. Run the following commands:
-   ```bash
-   npm install
-   node utils/seedData.js -i
-   npm start
-   ```
+2. Create an M0 Cluster.
+3. Create a Database User.
+4. Allow Network Access (`0.0.0.0/0` for development).
+5. Copy the MongoDB Connection String.
+6. Replace `<password>` with your database password.
 
-## Environment Variables
-Create a `.env` file in the root directory (or rename `.env.example` to `.env`):
+Example:
+
+```text
+mongodb+srv://username:password@cluster.mongodb.net/skillforge?retryWrites=true&w=majority
 ```
+
+---
+
+# Environment Variables
+
+Create a `.env` file in the project root.
+
+```env
 PORT=3000
+
 MONGODB_URI=your_mongodb_atlas_connection_string
 ```
 
-## Running the Application
+Example
 
-### Seed Data
-To populate the database with sample records (this is done automatically if you followed the setup above):
+```env
+PORT=3000
+
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/skillforge?retryWrites=true&w=majority
+```
+
+---
+
+# Seed the Database (Optional)
+
+Populate MongoDB with sample data.
+
 ```bash
 node utils/seedData.js -i
 ```
-To delete all data:
+
+Delete all data
+
 ```bash
 node utils/seedData.js -d
 ```
 
-### Running Backend (Development)
-```bash
-npm run dev
-```
-Or for production/standard run:
+---
+
+# Run the Backend
+
 ```bash
 npm start
 ```
 
-### Running Frontend
-Use an extension like Live Server, or simply open `index.html` in your browser. The frontend interacts directly with the API running on `localhost:3000`.
+or
 
-## Database Schema
-Mongoose Models included:
-- **User**: name, email (unique), role, createdAt
-- **Project**: title, category, description, technologies, githubLink, createdAt
-- **Skill**: name, level (0-100), category, createdAt
-- **Internship**: company, role, location, type, description, createdAt
+```bash
+npm run dev
+```
 
-## API Endpoints (CRUD Operations)
+Backend URL
 
-**Users**
-- `GET /api/users`
-- `GET /api/users/:id`
-- `POST /api/users`
-- `PUT /api/users/:id`
-- `DELETE /api/users/:id`
+```
+http://localhost:3000
+```
 
-**Projects**
-- `GET /api/projects`
-- `GET /api/projects/:id`
-- `POST /api/projects`
-- `PUT /api/projects/:id`
-- `DELETE /api/projects/:id`
+---
 
-**Skills**
-- `GET /api/skills`
-- `GET /api/skills/:id`
-- `POST /api/skills`
-- `PUT /api/skills/:id`
-- `DELETE /api/skills/:id`
+# Run the Frontend
 
-**Internships**
-- `GET /api/internships`
-- `GET /api/internships/:id`
-- `POST /api/internships`
-- `PUT /api/internships/:id`
-- `DELETE /api/internships/:id`
+Open another terminal.
 
-Responses are structured as:
+Run a local server:
+
+```bash
+npx live-server
+```
+
+or
+
+```bash
+npx http-server .
+```
+
+Frontend URL
+
+```
+http://127.0.0.1:8080
+```
+
+or the URL displayed in your terminal.
+
+The frontend automatically communicates with the backend running on:
+
+```
+http://localhost:3000
+```
+
+---
+
+# Running the Complete Application
+
+### Terminal 1 (Backend)
+
+```bash
+git clone https://github.com/<your-username>/Task---3--Yuggupta.git
+
+cd Task---3--Yuggupta
+
+npm install
+
+npm start
+```
+
+Backend
+
+```
+http://localhost:3000
+```
+
+---
+
+### Terminal 2 (Frontend)
+
+```bash
+cd Task---3--Yuggupta
+
+npx live-server
+```
+
+Frontend
+
+```
+http://127.0.0.1:8080
+```
+
+---
+
+# API Endpoints
+
+## Users
+
+- GET `/api/users`
+- GET `/api/users/:id`
+- POST `/api/users`
+- PUT `/api/users/:id`
+- DELETE `/api/users/:id`
+
+## Projects
+
+- GET `/api/projects`
+- GET `/api/projects/:id`
+- POST `/api/projects`
+- PUT `/api/projects/:id`
+- DELETE `/api/projects/:id`
+
+## Skills
+
+- GET `/api/skills`
+- GET `/api/skills/:id`
+- POST `/api/skills`
+- PUT `/api/skills/:id`
+- DELETE `/api/skills/:id`
+
+## Internships
+
+- GET `/api/internships`
+- GET `/api/internships/:id`
+- POST `/api/internships`
+- PUT `/api/internships/:id`
+- DELETE `/api/internships/:id`
+
+## AI Recommendations
+
+- GET `/api/recommendations`
+
+---
+
+# Database Models
+
+The application uses MongoDB collections for:
+
+- Users
+- Projects
+- Skills
+- Internships
+
+Each collection is managed using Mongoose schemas and supports full CRUD operations.
+
+---
+
+# API Response Format
+
+Success
+
 ```json
 {
   "success": true,
-  "message": "Success message here",
-  "data": { ... }
+  "message": "Operation successful",
+  "data": {}
 }
 ```
+
+Error
+
+```json
+{
+  "success": false,
+  "message": "Validation failed"
+}
+```
+
+---
+
+# Browser Support
+
+- Chrome
+- Firefox
+- Microsoft Edge
+- Safari
+
+---
+
+# Author
+
+**Yug Gupta**
+
+Task 3 - Full Stack SkillForge with MongoDB Atlas Integration
+
+---
+
+## Project Summary
+
+SkillForge is a full-stack student career and portfolio platform where users can create and manage projects, track skills, explore internships, and receive AI-inspired recommendations. The application uses a responsive frontend built with HTML, CSS, and JavaScript, an Express.js REST API, and MongoDB Atlas for persistent cloud-based data storage.
